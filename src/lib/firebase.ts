@@ -41,6 +41,18 @@ export function mapAuthError(err: unknown): string {
       return 'Please enter a valid email address.';
     case 'auth/too-many-requests':
       return 'Too many attempts. Please wait a moment and try again.';
+    case 'auth/unauthorized-domain': {
+      const host =
+        typeof window !== 'undefined' && window.location?.hostname
+          ? window.location.hostname
+          : 'this domain';
+      return `Google Sign-In is blocked because "${host}" is not in Firebase Authorized Domains. Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains, or sign in with Email & Password below.`;
+    }
+    case 'auth/popup-blocked':
+      return 'The Google sign-in popup was blocked by your browser. Please allow popups for this site or use Email & Password below.';
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return 'Google sign-in was cancelled. Try again or sign in with Email & Password below.';
     case 'auth/requires-recent-login':
       return 'For security, please sign out and sign back in before changing your password.';
     default:
@@ -48,7 +60,13 @@ export function mapAuthError(err: unknown): string {
   }
 }
 
-export const signInWithGoogle = () => signInWithPopup(auth, googleAuthProvider);
+export async function signInWithGoogle() {
+  try {
+    return await signInWithPopup(auth, googleAuthProvider);
+  } catch (err) {
+    throw new Error(mapAuthError(err));
+  }
+}
 
 export async function signInWithEmail(email: string, password: string) {
   try {

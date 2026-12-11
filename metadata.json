@@ -1,0 +1,6 @@
+{
+  "name": "ChromaPulse",
+  "description": "Real-time color prediction game, multi-round arena, wallet & referral platform, and administrative control console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

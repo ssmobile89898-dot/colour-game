@@ -1,0 +1,285 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered user account with wallet balance, statistics, and referral metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "username": { "type": "string", "maxLength": 32, "pattern": "^[a-z0-9_]{0,32}$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "payoutHandle": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "walletBalance": { "type": "number" },
+        "totalDeposited": { "type": "number" },
+        "totalWithdrawn": { "type": "number" },
+        "totalWagered": { "type": "number" },
+        "totalWon": { "type": "number" },
+        "totalCommission": { "type": "number" },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9]+$" },
+        "referredByUid": { "type": "string", "maxLength": 128 },
+        "referredByCode": { "type": "string", "maxLength": 24 },
+        "profileCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "role",
+        "status",
+        "walletBalance",
+        "referralCode",
+        "profileCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Username": {
+      "title": "Username",
+      "description": "Unique non-PII username reservation mapping to its owner UID.",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-z0-9_]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["username", "ownerUid", "createdAt"]
+    },
+    "ReferralCode": {
+      "title": "ReferralCode",
+      "description": "Public non-PII lookup mapping a referral code to its owner UID.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "ownerUid", "displayName", "createdAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Explicit administrator privilege marker.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global platform configuration managed by admins.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "tagline": { "type": "string", "maxLength": 140 },
+        "minBet": { "type": "number" },
+        "maxBet": { "type": "number" },
+        "minDeposit": { "type": "number" },
+        "minWithdrawal": { "type": "number" },
+        "welcomeBonus": { "type": "number" },
+        "referralCommissionRate": { "type": "number" },
+        "maintenanceMode": { "type": "boolean" },
+        "announcement": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": [
+        "siteName",
+        "minBet",
+        "maxBet",
+        "minDeposit",
+        "minWithdrawal",
+        "welcomeBonus",
+        "referralCommissionRate",
+        "maintenanceMode",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "GameRound": {
+      "title": "GameRound",
+      "description": "Color prediction game round result and admin override state.",
+      "type": "object",
+      "properties": {
+        "roundId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomType": { "type": "string", "enum": ["30s", "1m", "3m", "5m"] },
+        "periodNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["scheduled", "settled"] },
+        "winningNumber": { "type": "integer" },
+        "winningColor": { "type": "string", "enum": ["green", "red", "green-violet", "red-violet"] },
+        "settledBy": { "type": "string", "enum": ["auto", "admin"] },
+        "endTimeMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roundId",
+        "roomType",
+        "periodNumber",
+        "status",
+        "winningNumber",
+        "winningColor",
+        "settledBy",
+        "endTimeMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Bet": {
+      "title": "Bet",
+      "description": "User prediction wager placed on a specific game round.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userDisplayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "roundId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomType": { "type": "string", "enum": ["30s", "1m", "3m", "5m"] },
+        "periodNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "selectionType": { "type": "string", "enum": ["color", "number"] },
+        "selectionValue": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "won", "lost"] },
+        "payout": { "type": "number" },
+        "winningNumber": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "settledAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "userDisplayName",
+        "roundId",
+        "roomType",
+        "periodNumber",
+        "selectionType",
+        "selectionValue",
+        "amount",
+        "status",
+        "payout",
+        "createdAt"
+      ]
+    },
+    "WalletRequest": {
+      "title": "WalletRequest",
+      "description": "Deposit or withdrawal request submitted by a user and processed by admins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "userDisplayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["deposit", "withdrawal"] },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "accountDetails": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "userEmail",
+        "userDisplayName",
+        "type",
+        "amount",
+        "method",
+        "accountDetails",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Immutable financial ledger entry for wallet activity.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["welcome_bonus", "deposit", "withdrawal", "withdrawal_refund", "bet", "win", "commission", "admin_adjustment"] },
+        "amount": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amount", "balanceAfter", "description", "createdAt"]
+    },
+    "Commission": {
+      "title": "Commission",
+      "description": "Referral commission accrued from referred users' wagers.",
+      "type": "object",
+      "properties": {
+        "referrerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referredUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referredName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "betId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "betAmount": { "type": "number" },
+        "rate": { "type": "number" },
+        "commissionAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["unclaimed", "claimed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "claimedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referrerUid",
+        "referredUid",
+        "referredName",
+        "betId",
+        "betAmount",
+        "rate",
+        "commissionAmount",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles, balances, and aggregate statistics."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/Username" },
+      "description": "Non-PII unique username registry."
+    },
+    "/referralCodes/{code}": {
+      "schema": { "$ref": "#/entities/ReferralCode" },
+      "description": "Non-PII referral code directory."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Administrator role registry."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global platform configuration."
+    },
+    "/rounds/{roundId}": {
+      "schema": { "$ref": "#/entities/GameRound" },
+      "description": "Color prediction round outcomes and admin overrides."
+    },
+    "/bets/{betId}": {
+      "schema": { "$ref": "#/entities/Bet" },
+      "description": "User bets across game rooms and rounds."
+    },
+    "/walletRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/WalletRequest" },
+      "description": "Pending and processed deposit and withdrawal requests."
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "User wallet transaction ledger."
+    },
+    "/commissions/{commId}": {
+      "schema": { "$ref": "#/entities/Commission" },
+      "description": "Referral commissions earned by referrers."
+    }
+  }
+}
